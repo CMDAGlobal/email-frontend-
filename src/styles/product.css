@@ -161,3 +161,7 @@ a.metric:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 .fp-cf-add{border:1px dashed var(--line);border-radius:9px;padding:12px;background:var(--surface)}
 .fp-cf-add-grid{display:grid;grid-template-columns:1.2fr 1fr .9fr auto;gap:8px;margin-top:8px;align-items:center}
 @media(max-width:960px){.fp-editor-grid{grid-template-columns:1fr}.lp-mini-preview{grid-template-columns:1fr}.fp-cf-add-grid{grid-template-columns:1fr 1fr}}
+
+.dashboard-bottom{align-items:start}
+.activity-panel .activity-feed{max-height:420px;overflow-y:auto;scrollbar-gutter:stable}
+.activity-panel.compact .activity-feed{max-height:360px}
