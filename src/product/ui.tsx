@@ -1,5 +1,5 @@
-import { useEffect,useId,useRef,useState,type ButtonHTMLAttributes,type ReactNode,type FormEvent,type InputHTMLAttributes,type SelectHTMLAttributes,type TextareaHTMLAttributes } from 'react';
-import { ArrowRight,Check,ChevronLeft,ChevronRight,Inbox,Loader2,Plus,RefreshCw,Search,X } from 'lucide-react';
+import { useEffect,useId,useRef,useState,type ButtonHTMLAttributes,type ReactNode,type FormEvent,type InputHTMLAttributes,type Ref,type SelectHTMLAttributes,type TextareaHTMLAttributes } from 'react';
+import { ArrowRight,Check,ChevronLeft,ChevronRight,Eye,EyeOff,Inbox,Loader2,Plus,RefreshCw,Search,X } from 'lucide-react';
 import { useOptionalSession } from './session';
 export function CmdaLogo({size=32,variant='mark'}:{size?:number;variant?:'mark'|'full'}){
  if(variant==='full')return <img src="/cmda-full-logo.png" alt="Christian Medical and Dental Association of Nigeria (CMDA Nigeria)" style={{height:size,width:'auto',display:'block',flex:'none'}}/>;
@@ -8,9 +8,48 @@ export function CmdaLogo({size=32,variant='mark'}:{size?:number;variant?:'mark'|
 }
 export function Button({children,primary=false,danger=false,small=false,allowReadOnly=false,icon:Icon,...props}:ButtonHTMLAttributes<HTMLButtonElement>&{primary?:boolean;danger?:boolean;small?:boolean;allowReadOnly?:boolean;icon?:typeof Plus}){const actor=useOptionalSession()?.actor;const denied=(primary||danger)&&actor?.role==='analyst'&&!allowReadOnly;return <button type="button" {...props} disabled={props.disabled||denied} title={denied?'Your account has read-only access':props.title} className={`btn ${primary?'primary':''} ${danger?'danger':''} ${small?'sm':''} ${props.className??''}`}>{Icon?<Icon size={16}/>:null}{children}</button>;}
 export function PageHeader({title,description,actions,back}:{title:string;description:string;actions?:ReactNode;back?:()=>void}){return <div className="page-heading"><div>{back?<button className="back-link" onClick={back}><ChevronLeft size={15}/>Back</button>:null}<h1>{title}</h1><p>{description}</p></div><div className="heading-actions">{actions}</div></div>;}
-export function Input({label,hint,...props}:InputHTMLAttributes<HTMLInputElement>&{label:string;hint?:string}){return <label className="field control"><span>{label}</span><input {...props} className={`inp ${props.className??''}`}/>{hint?<small>{hint}</small>:null}</label>;}
+export function Input({label,hint,type,allowTogglePassword=true,...props}:InputHTMLAttributes<HTMLInputElement>&{label:string;hint?:string;allowTogglePassword?:boolean}){
+ const [showPassword,setShowPassword]=useState(false);
+ const isPassword=type==='password';
+ const actualType=isPassword?(showPassword?'text':'password'):type;
+ return (
+  <label className="field control">
+   <span>{label}</span>
+   <div className="input-wrap" style={{position:'relative',display:'flex',alignItems:'center'}}>
+    <input {...props} type={actualType} className={`inp ${props.className??''}`} style={isPassword&&allowTogglePassword?{paddingRight:38}:undefined}/>
+    {isPassword&&allowTogglePassword?(
+     <button
+      type="button"
+      className="iconbtn"
+      aria-label={showPassword?'Hide password':'Show password'}
+      title={showPassword?'Hide password':'Show password'}
+      onClick={()=>setShowPassword(!showPassword)}
+      style={{
+       position:'absolute',
+       right:4,
+       top:'50%',
+       transform:'translateY(-50%)',
+       background:'transparent',
+       border:0,
+       padding:6,
+       cursor:'pointer',
+       color:'var(--mute)',
+       display:'inline-flex',
+       alignItems:'center',
+       justifyContent:'center',
+       borderRadius:6
+      }}
+     >
+      {showPassword?<EyeOff size={16}/>:<Eye size={16}/>}
+     </button>
+    ):null}
+   </div>
+   {hint?<small>{hint}</small>:null}
+  </label>
+ );
+}
 export function Select({label,children,...props}:SelectHTMLAttributes<HTMLSelectElement>&{label:string;children:ReactNode}){return <label className="field control"><span>{label}</span><select aria-label={label} {...props} className="inp">{children}</select></label>;}
-export function Textarea({label,...props}:TextareaHTMLAttributes<HTMLTextAreaElement>&{label:string}){return <label className="field control"><span>{label}</span><textarea {...props} className={`inp ${props.className??''}`}/></label>;}
+export function Textarea({label,textareaRef,...props}:TextareaHTMLAttributes<HTMLTextAreaElement>&{label:string;textareaRef?:Ref<HTMLTextAreaElement>}){return <label className="field control"><span>{label}</span><textarea ref={textareaRef} {...props} className={`inp ${props.className??''}`}/></label>;}
 export function Toggle({label,checked,onChange,hint}:{label:string;checked:boolean;onChange:(v:boolean)=>void;hint?:string}){return <label className="toggle-row"><div><strong>{label}</strong>{hint?<small>{hint}</small>:null}</div><input type="checkbox" checked={checked} onChange={e=>onChange(e.target.checked)}/></label>;}
 export function Badge({children,tone}:{children:ReactNode;tone?:string}){const raw=String(children);const key=tone??raw;const color=['sent','completed','active','published','subscribed','delivery','ready','configured','Sync received'].includes(key)?'green':['queued','scheduled','sending','dry_run','dry-run','pending','Awaiting first sync'].includes(key)?'blue':['failed','unknown','complaint','bounce','cancelled','unsubscribed','disabled','revoked','Stale members'].includes(key)?'red':'gray';const label=typeof children==='string'?({dry_run:'Dry run','dry-run':'Dry run',opt_in:'Double opt-in',list_join:'List join',tag_added:'Tag added',form_submitted:'Form confirmed',ses:'Live SES'}[children]??children.replaceAll('_',' ')):children;return <span className={`status-badge ${color}`}><i/>{label}</span>;}
 export function Empty({title,description,action}:{title:string;description?:string;action?:ReactNode}){return <div className="empty-view"><span className="empty-icon"><Inbox size={25}/></span><h3>{title}</h3>{description?<p>{description}</p>:null}{action}</div>;}

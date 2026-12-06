@@ -20,6 +20,7 @@ const AutomationsPage=lazy(()=>import('./AutomationsPage').then(m=>({default:m.A
 const FormsPage=lazy(()=>import('./FormsPage').then(m=>({default:m.FormsPage})));
 const ReportsPage=lazy(()=>import('./ReportsPage').then(m=>({default:m.ReportsPage})));
 const TransactionalPage=lazy(()=>import('./TransactionalPage').then(m=>({default:m.TransactionalPage})));
+const DeveloperPage=lazy(()=>import('./DeveloperPage').then(m=>({default:m.DeveloperPage})));
 const SettingsPage=lazy(()=>import('./SettingsPage').then(m=>({default:m.SettingsPage})));
 const SuppressionsPage=lazy(()=>import('./SettingsPage').then(m=>({default:m.SuppressionsPage})));
 export function DispatchApp(){return <AccessGate><Workspace/></AccessGate>;}
@@ -33,14 +34,15 @@ function Workspace(){
   case 'audit':content=<AuditPage/>;break;
   case 'operations':content=<OperationsPage/>;break;
   case 'overview':content=<ReportsPage overview/>;break;
-  case 'contacts':content=<ContactsPage key={route.query.toString()} initialSearch={route.query.get('search')??''} listFilter={route.query.get('listId')??''} segmentFilter={route.query.get('segmentId')??''}/>;break;
+  case 'contacts':content=<ContactsPage key={route.query.toString()} initialSearch={route.query.get('search')??''} listFilter={route.query.get('listId')??''} tagFilter={route.query.get('tagId')??''} segmentFilter={route.query.get('segmentId')??''}/>;break;
   case 'lists':content=<ListsPage/>;break;
   case 'segments':content=<SegmentsPage/>;break;
   case 'templates':case 'editor':content=<TemplatesPage/>;break;
-  case 'campaigns':content=route.id?<CampaignWizard key={route.id} id={route.id==='new'?undefined:route.id} settings={settings.data}/>:<CampaignsPage/>;break;
+  case 'campaigns':content=(route.id==='new'||route.action==='edit')?<CampaignWizard key={route.id} id={route.id==='new'?undefined:route.id} settings={settings.data}/>:<CampaignsPage reportId={route.id}/>;break;
   case 'automations':content=<AutomationsPage key={route.id??'index'} id={route.id}/>;break;
   case 'forms':content=<FormsPage/>;break;
   case 'transactional':content=<TransactionalPage settings={settings.data}/>;break;
+  case 'developer':content=<DeveloperPage settings={settings.data}/>;break;
   case 'reports':content=<ReportsPage/>;break;
   case 'suppressions':content=<SuppressionsPage/>;break;
   case 'settings':content=<SettingsPage key={route.query.get('tab')??'workspace'} settings={settings.data} initialTab={route.query.get('tab')??'workspace'}/>;break;
